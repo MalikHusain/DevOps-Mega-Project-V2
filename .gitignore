@@ -8,3 +8,10 @@ node_modules/
 secrets.yaml
 kubeconfig
 .DS_Store
+
+# Build artifacts
+dist/
+build/
+target/
+*.jar
+*.war
