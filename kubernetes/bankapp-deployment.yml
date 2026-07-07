@@ -15,9 +15,21 @@ spec:
       labels:
         app: bankapp
     spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: bankapp
-        image: snehcreate/bankappv3
+        image: amitabhdevops/bankapp:v1
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 10001
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop: ["ALL"]
         ports:
         - containerPort: 8080
         resources:

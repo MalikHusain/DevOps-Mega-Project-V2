@@ -1,0 +1,54 @@
+replicaCount: 2
+
+image:
+  repository: amitabhdevops/bankapp
+  pullPolicy: IfNotPresent
+  tag: "v1"
+
+mysql:
+  image:
+    repository: amitabhdevops/mysql
+    pullPolicy: IfNotPresent
+    tag: "latest"
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+nginx:
+  image:
+    repository: nginx
+    pullPolicy: IfNotPresent
+    tag: "latest"
+
+service:
+  type: LoadBalancer # Change to NodePort if using minikube without ingress/LB support
+  port: 8080
+  nodePort: 30080
+
+resources:
+  requests:
+    memory: "512Mi"
+    cpu: "250m"
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 50
+
+# Placeholders for Secrets - DO NOT commit real secrets to Git
+secrets:
+  mysqlRootPassword: "PLACEHOLDER_ROOT_PASSWORD"
+  springDatasourcePassword: "PLACEHOLDER_DB_PASSWORD"
+  
+config:
+  springDatasourceUrl: "jdbc:mysql://mysql-service:3306/bankapp"
+  springDatasourceUsername: "root"
+  mysqlDatabase: "bankapp"

@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: bankapp-monitor
+  namespace: monitoring
+  labels:
+    release: prometheus # Assuming prometheus is installed with this release name
+spec:
+  selector:
+    matchLabels:
+      app: bankapp
+  namespaceSelector:
+    matchNames:
+      - bankapp-namespace
+  endpoints:
+  - port: "8080" # Ensure your bankapp service exposes metrics on this port or adjust accordingly
+    path: "/actuator/prometheus"
+    interval: 15s

@@ -1,0 +1,1054 @@
+
+Report Summary
+
+┌───────────────────────────────────────────┬────────────┬───────────────────┬─────────┐
+│                  Target                   │    Type    │ Misconfigurations │ Secrets │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ pom.xml                                   │    pom     │         -         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ Dockerfile                                │ dockerfile │         2         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/bankapp-deployment.yml         │ kubernetes │        13         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/bankapp-hpa.yml                │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/bankapp-ingress.yml            │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/bankapp-namespace.yml          │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/bankapp-service.yml            │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/cert-issuer.yml                │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/configmap.yml                  │ kubernetes │         1         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/ingress-headers-configmap.yaml │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/mysql-deployment.yml           │ kubernetes │        14         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/mysql-service.yml              │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/nginx-deployment.yml           │ kubernetes │        18         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/nginx-service.yml              │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/persistent-volume-claim.yml    │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/persistent-volume.yml          │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ kubernetes/secrets.yml                    │ kubernetes │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ terraform                                 │ terraform  │         0         │    -    │
+├───────────────────────────────────────────┼────────────┼───────────────────┼─────────┤
+│ terraform/ec2.tf                          │ terraform  │         6         │    -    │
+└───────────────────────────────────────────┴────────────┴───────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+Dockerfile (dockerfile)
+=======================
+Tests: 27 (SUCCESSES: 25, FAILURES: 2)
+Failures: 2 (UNKNOWN: 0, LOW: 1, MEDIUM: 0, HIGH: 1, CRITICAL: 0)
+
+DS-0002 (HIGH): Specify at least 1 USER command in Dockerfile with non-root user as argument
+════════════════════════════════════════
+Running containers with 'root' user can lead to a container escape situation. It is a best practice to run containers as non-root users, which can be done by adding a 'USER' statement to the Dockerfile.
+
+See https://avd.aquasec.com/misconfig/ds-0002
+────────────────────────────────────────
+
+
+DS-0026 (LOW): Add HEALTHCHECK instruction in your Dockerfile
+════════════════════════════════════════
+You should add HEALTHCHECK instruction in your docker container images to perform the health check on running containers.
+
+See https://avd.aquasec.com/misconfig/ds-0026
+────────────────────────────────────────
+
+
+
+kubernetes/bankapp-deployment.yml (kubernetes)
+==============================================
+Tests: 102 (SUCCESSES: 89, FAILURES: 13)
+Failures: 13 (UNKNOWN: 0, LOW: 6, MEDIUM: 4, HIGH: 3, CRITICAL: 0)
+
+KSV-0001 (MEDIUM): Container 'bankapp' of Deployment 'bankapp' should set 'securityContext.allowPrivilegeEscalation' to false
+════════════════════════════════════════
+A program inside the container can elevate its own privileges and run as root, which might give the program control over the container and node.
+
+See https://avd.aquasec.com/misconfig/ksv-0001
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0003 (LOW): Container 'bankapp' of Deployment 'bankapp' should add 'ALL' to 'securityContext.capabilities.drop'
+════════════════════════════════════════
+The container should drop all default capabilities and add only those that are needed for its execution.
+
+See https://avd.aquasec.com/misconfig/ksv-0003
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0004 (LOW): Container 'bankapp' of 'deployment' 'bankapp' in 'bankapp-namespace' namespace should set securityContext.capabilities.drop
+════════════════════════════════════════
+Security best practices require containers to run with minimal required capabilities.
+
+See https://avd.aquasec.com/misconfig/ksv-0004
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0012 (MEDIUM): Container 'bankapp' of Deployment 'bankapp' should set 'securityContext.runAsNonRoot' to true
+════════════════════════════════════════
+Force the running image to run as a non-root user to ensure least privileges.
+
+See https://avd.aquasec.com/misconfig/ksv-0012
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0014 (HIGH): Container 'bankapp' of Deployment 'bankapp' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0020 (LOW): Container 'bankapp' of Deployment 'bankapp' should set 'securityContext.runAsUser' > 10000
+════════════════════════════════════════
+Force the container to run with user ID > 10000 to avoid conflicts with the host’s user table.
+
+See https://avd.aquasec.com/misconfig/ksv-0020
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0021 (LOW): Container 'bankapp' of Deployment 'bankapp' should set 'securityContext.runAsGroup' > 10000
+════════════════════════════════════════
+Force the container to run with group ID > 10000 to avoid conflicts with the host’s user table.
+
+See https://avd.aquasec.com/misconfig/ksv-0021
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0030 (LOW): Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'
+════════════════════════════════════════
+According to pod security standard 'Seccomp', the RuntimeDefault seccomp profile must be required, or allow specific additional profiles.
+
+See https://avd.aquasec.com/misconfig/ksv-0030
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0104 (MEDIUM): container "bankapp" of deployment "bankapp" in "bankapp-namespace" namespace should specify a seccomp profile
+════════════════════════════════════════
+A program inside the container can bypass Seccomp protection policies.
+
+See https://avd.aquasec.com/misconfig/ksv-0104
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0106 (LOW): container should drop all
+════════════════════════════════════════
+Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.
+
+See https://avd.aquasec.com/misconfig/ksv-0106
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0118 (HIGH): container bankapp in bankapp-namespace namespace is using the default security context
+════════════════════════════════════════
+Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.
+
+See https://avd.aquasec.com/misconfig/ksv-0118
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+KSV-0118 (HIGH): deployment bankapp in bankapp-namespace namespace is using the default security context, which allows root privileges
+════════════════════════════════════════
+Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.
+
+See https://avd.aquasec.com/misconfig/ksv-0118
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:17-51
+────────────────────────────────────────
+  17 ┌     spec:
+  18 │       containers:
+  19 │       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 └           limits:
+  ..   
+────────────────────────────────────────
+
+
+KSV-0125 (MEDIUM): Container bankapp in deployment bankapp (namespace: bankapp-namespace) uses an image from an untrusted registry.
+════════════════════════════════════════
+Ensure that all containers use images only from trusted registry domains.
+
+See https://avd.aquasec.com/misconfig/ksv-0125
+────────────────────────────────────────
+ kubernetes/bankapp-deployment.yml:19-51
+────────────────────────────────────────
+  19 ┌       - name: bankapp
+  20 │         image: amitabhdevops/bankapp:v1
+  21 │         imagePullPolicy: Always
+  22 │         ports:
+  23 │         - containerPort: 8080
+  24 │         resources:
+  25 │           limits:
+  26 │             memory: "1Gi"
+  27 └             cpu: "500m"
+  ..   
+────────────────────────────────────────
+
+
+
+kubernetes/configmap.yml (kubernetes)
+=====================================
+Tests: 101 (SUCCESSES: 100, FAILURES: 1)
+Failures: 1 (UNKNOWN: 0, LOW: 0, MEDIUM: 1, HIGH: 0, CRITICAL: 0)
+
+KSV-01010 (MEDIUM): ConfigMap 'bankapp-config' in 'bankapp-namespace' namespace stores sensitive contents in key(s) or value(s) '{"SPRING_DATASOURCE_USERNAME"}'
+════════════════════════════════════════
+Storing sensitive content such as usernames and email addresses in configMaps is unsafe
+
+See https://avd.aquasec.com/misconfig/ksv-01010
+────────────────────────────────────────
+
+
+
+kubernetes/mysql-deployment.yml (kubernetes)
+============================================
+Tests: 102 (SUCCESSES: 88, FAILURES: 14)
+Failures: 14 (UNKNOWN: 0, LOW: 6, MEDIUM: 5, HIGH: 3, CRITICAL: 0)
+
+KSV-0001 (MEDIUM): Container 'mysql' of Deployment 'mysql' should set 'securityContext.allowPrivilegeEscalation' to false
+════════════════════════════════════════
+A program inside the container can elevate its own privileges and run as root, which might give the program control over the container and node.
+
+See https://avd.aquasec.com/misconfig/ksv-0001
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0003 (LOW): Container 'mysql' of Deployment 'mysql' should add 'ALL' to 'securityContext.capabilities.drop'
+════════════════════════════════════════
+The container should drop all default capabilities and add only those that are needed for its execution.
+
+See https://avd.aquasec.com/misconfig/ksv-0003
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0004 (LOW): Container 'mysql' of 'deployment' 'mysql' in 'bankapp-namespace' namespace should set securityContext.capabilities.drop
+════════════════════════════════════════
+Security best practices require containers to run with minimal required capabilities.
+
+See https://avd.aquasec.com/misconfig/ksv-0004
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0012 (MEDIUM): Container 'mysql' of Deployment 'mysql' should set 'securityContext.runAsNonRoot' to true
+════════════════════════════════════════
+Force the running image to run as a non-root user to ensure least privileges.
+
+See https://avd.aquasec.com/misconfig/ksv-0012
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0013 (MEDIUM): Container 'mysql' of Deployment 'mysql' should specify an image tag
+════════════════════════════════════════
+It is best to avoid using the ':latest' image tag when deploying containers in production. Doing so makes it hard to track which version of the image is running, and hard to roll back the version.
+
+See https://avd.aquasec.com/misconfig/ksv-0013
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0014 (HIGH): Container 'mysql' of Deployment 'mysql' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0020 (LOW): Container 'mysql' of Deployment 'mysql' should set 'securityContext.runAsUser' > 10000
+════════════════════════════════════════
+Force the container to run with user ID > 10000 to avoid conflicts with the host’s user table.
+
+See https://avd.aquasec.com/misconfig/ksv-0020
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0021 (LOW): Container 'mysql' of Deployment 'mysql' should set 'securityContext.runAsGroup' > 10000
+════════════════════════════════════════
+Force the container to run with group ID > 10000 to avoid conflicts with the host’s user table.
+
+See https://avd.aquasec.com/misconfig/ksv-0021
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0030 (LOW): Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'
+════════════════════════════════════════
+According to pod security standard 'Seccomp', the RuntimeDefault seccomp profile must be required, or allow specific additional profiles.
+
+See https://avd.aquasec.com/misconfig/ksv-0030
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0104 (MEDIUM): container "mysql" of deployment "mysql" in "bankapp-namespace" namespace should specify a seccomp profile
+════════════════════════════════════════
+A program inside the container can bypass Seccomp protection policies.
+
+See https://avd.aquasec.com/misconfig/ksv-0104
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0106 (LOW): container should drop all
+════════════════════════════════════════
+Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.
+
+See https://avd.aquasec.com/misconfig/ksv-0106
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0118 (HIGH): container mysql in bankapp-namespace namespace is using the default security context
+════════════════════════════════════════
+Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.
+
+See https://avd.aquasec.com/misconfig/ksv-0118
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+KSV-0118 (HIGH): deployment mysql in bankapp-namespace namespace is using the default security context, which allows root privileges
+════════════════════════════════════════
+Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.
+
+See https://avd.aquasec.com/misconfig/ksv-0118
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:17-66
+────────────────────────────────────────
+  17 ┌     spec:
+  18 │       containers:
+  19 │       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 └           valueFrom:
+  ..   
+────────────────────────────────────────
+
+
+KSV-0125 (MEDIUM): Container mysql in deployment mysql (namespace: bankapp-namespace) uses an image from an untrusted registry.
+════════════════════════════════════════
+Ensure that all containers use images only from trusted registry domains.
+
+See https://avd.aquasec.com/misconfig/ksv-0125
+────────────────────────────────────────
+ kubernetes/mysql-deployment.yml:19-62
+────────────────────────────────────────
+  19 ┌       - name: mysql
+  20 │         image: amitabhdevops/mysql
+  21 │         ports:
+  22 │         - containerPort: 3306
+  23 │         env:
+  24 │         - name: MYSQL_ROOT_PASSWORD
+  25 │           valueFrom:
+  26 │             secretKeyRef:
+  27 └               name: mysql-secret
+  ..   
+────────────────────────────────────────
+
+
+
+kubernetes/nginx-deployment.yml (kubernetes)
+============================================
+Tests: 102 (SUCCESSES: 84, FAILURES: 18)
+Failures: 18 (UNKNOWN: 0, LOW: 10, MEDIUM: 5, HIGH: 3, CRITICAL: 0)
+
+KSV-0001 (MEDIUM): Container 'nginx' of Deployment 'nginx-deployment' should set 'securityContext.allowPrivilegeEscalation' to false
+════════════════════════════════════════
+A program inside the container can elevate its own privileges and run as root, which might give the program control over the container and node.
+
+See https://avd.aquasec.com/misconfig/ksv-0001
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0003 (LOW): Container 'nginx' of Deployment 'nginx-deployment' should add 'ALL' to 'securityContext.capabilities.drop'
+════════════════════════════════════════
+The container should drop all default capabilities and add only those that are needed for its execution.
+
+See https://avd.aquasec.com/misconfig/ksv-0003
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0004 (LOW): Container 'nginx' of 'deployment' 'nginx-deployment' in 'bankapp-namespace' namespace should set securityContext.capabilities.drop
+════════════════════════════════════════
+Security best practices require containers to run with minimal required capabilities.
+
+See https://avd.aquasec.com/misconfig/ksv-0004
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0011 (LOW): Container 'nginx' of Deployment 'nginx-deployment' should set 'resources.limits.cpu'
+════════════════════════════════════════
+Enforcing CPU limits prevents DoS via resource exhaustion.
+
+See https://avd.aquasec.com/misconfig/ksv-0011
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0012 (MEDIUM): Container 'nginx' of Deployment 'nginx-deployment' should set 'securityContext.runAsNonRoot' to true
+════════════════════════════════════════
+Force the running image to run as a non-root user to ensure least privileges.
+
+See https://avd.aquasec.com/misconfig/ksv-0012
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0013 (MEDIUM): Container 'nginx' of Deployment 'nginx-deployment' should specify an image tag
+════════════════════════════════════════
+It is best to avoid using the ':latest' image tag when deploying containers in production. Doing so makes it hard to track which version of the image is running, and hard to roll back the version.
+
+See https://avd.aquasec.com/misconfig/ksv-0013
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0014 (HIGH): Container 'nginx' of Deployment 'nginx-deployment' should set 'securityContext.readOnlyRootFilesystem' to true
+════════════════════════════════════════
+An immutable root file system prevents applications from writing to their local disk. This can limit intrusions, as attackers will not be able to tamper with the file system or write foreign executables to disk.
+
+See https://avd.aquasec.com/misconfig/ksv-0014
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0015 (LOW): Container 'nginx' of Deployment 'nginx-deployment' should set 'resources.requests.cpu'
+════════════════════════════════════════
+When containers have resource requests specified, the scheduler can make better decisions about which nodes to place pods on, and how to deal with resource contention.
+
+See https://avd.aquasec.com/misconfig/ksv-0015
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0016 (LOW): Container 'nginx' of Deployment 'nginx-deployment' should set 'resources.requests.memory'
+════════════════════════════════════════
+When containers have memory requests specified, the scheduler can make better decisions about which nodes to place pods on, and how to deal with resource contention.
+
+See https://avd.aquasec.com/misconfig/ksv-0016
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0018 (LOW): Container 'nginx' of Deployment 'nginx-deployment' should set 'resources.limits.memory'
+════════════════════════════════════════
+Enforcing memory limits prevents DoS via resource exhaustion.
+
+See https://avd.aquasec.com/misconfig/ksv-0018
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0020 (LOW): Container 'nginx' of Deployment 'nginx-deployment' should set 'securityContext.runAsUser' > 10000
+════════════════════════════════════════
+Force the container to run with user ID > 10000 to avoid conflicts with the host’s user table.
+
+See https://avd.aquasec.com/misconfig/ksv-0020
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0021 (LOW): Container 'nginx' of Deployment 'nginx-deployment' should set 'securityContext.runAsGroup' > 10000
+════════════════════════════════════════
+Force the container to run with group ID > 10000 to avoid conflicts with the host’s user table.
+
+See https://avd.aquasec.com/misconfig/ksv-0021
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0030 (LOW): Either Pod or Container should set 'securityContext.seccompProfile.type' to 'RuntimeDefault'
+════════════════════════════════════════
+According to pod security standard 'Seccomp', the RuntimeDefault seccomp profile must be required, or allow specific additional profiles.
+
+See https://avd.aquasec.com/misconfig/ksv-0030
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0104 (MEDIUM): container "nginx" of deployment "nginx-deployment" in "bankapp-namespace" namespace should specify a seccomp profile
+════════════════════════════════════════
+A program inside the container can bypass Seccomp protection policies.
+
+See https://avd.aquasec.com/misconfig/ksv-0104
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0106 (LOW): container should drop all
+════════════════════════════════════════
+Containers must drop ALL capabilities, and are only permitted to add back the NET_BIND_SERVICE capability.
+
+See https://avd.aquasec.com/misconfig/ksv-0106
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0117 (MEDIUM): deployment nginx-deployment in bankapp-namespace namespace should not set spec.template.spec.containers.ports.containerPort to less than 1024
+════════════════════════════════════════
+The ports which are lower than 1024 receive and transmit various sensitive and privileged data. Allowing containers to use them can bring serious implications.
+
+See https://avd.aquasec.com/misconfig/ksv-0117
+────────────────────────────────────────
+
+
+KSV-0118 (HIGH): container nginx-deployment in bankapp-namespace namespace is using the default security context
+════════════════════════════════════════
+Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.
+
+See https://avd.aquasec.com/misconfig/ksv-0118
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:17-20
+────────────────────────────────────────
+  17 ┌       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+KSV-0118 (HIGH): deployment nginx-deployment in bankapp-namespace namespace is using the default security context, which allows root privileges
+════════════════════════════════════════
+Security context controls the allocation of security parameters for the pod/container/volume, ensuring the appropriate level of protection. Relying on default security context may expose vulnerabilities to potential attacks that rely on privileged access.
+
+See https://avd.aquasec.com/misconfig/ksv-0118
+────────────────────────────────────────
+ kubernetes/nginx-deployment.yml:15-20
+────────────────────────────────────────
+  15 ┌     spec:
+  16 │       containers:
+  17 │       - name: nginx
+  18 │         image: nginx:latest
+  19 │         ports:
+  20 └         - containerPort: 80
+────────────────────────────────────────
+
+
+
+terraform/ec2.tf (terraform)
+============================
+Tests: 6 (SUCCESSES: 0, FAILURES: 6)
+Failures: 6 (UNKNOWN: 0, LOW: 0, MEDIUM: 1, HIGH: 4, CRITICAL: 1)
+
+AWS-0028 (HIGH): Instance does not require IMDS access to require a token.
+════════════════════════════════════════
+IMDS v2 (Instance Metadata Service) introduced session authentication tokens which improve security when talking to IMDS.
+
+By default <code>aws_instance</code> resource sets IMDS session auth tokens to be optional.
+
+To fully protect IMDS you need to enable session tokens by using <code>metadata_options</code> block and its <code>http_tokens</code> variable set to <code>required</code>.
+
+
+See https://avd.aquasec.com/misconfig/aws-0028
+────────────────────────────────────────
+ terraform/ec2.tf:70-84
+────────────────────────────────────────
+  70 ┌ resource "aws_instance" "mega_project_instance" {
+  71 │     ami           = data.aws_ami.ubuntu.id
+  72 │     instance_type = var.aws_instance_type
+  73 │     key_name      = aws_key_pair.terraform_key.key_name
+  74 │     security_groups = [aws_security_group.terraform_sg.name]
+  75 │ 
+  76 │     root_block_device {
+  77 │         volume_size = var.aws_instance_storage_size
+  78 └         volume_type = var.aws_instance_volume_type
+  ..   
+────────────────────────────────────────
+
+
+AWS-0101 (HIGH): Default VPC is used.
+════════════════════════════════════════
+Default VPC does not have a lot of the critical security features that standard VPC comes with, new resources should not be created in the default VPC and it should not be present in the Terraform.
+
+
+See https://avd.aquasec.com/misconfig/aws-0101
+────────────────────────────────────────
+ terraform/ec2.tf:24
+────────────────────────────────────────
+  24 [ resource "aws_default_vpc" "default" {}
+────────────────────────────────────────
+
+
+AWS-0104 (CRITICAL): Security group rule allows unrestricted egress to any IP address.
+════════════════════════════════════════
+Opening up ports to connect out to the public internet is generally to be avoided. You should restrict access to IP addresses or ranges that are explicitly required where possible.
+
+
+See https://avd.aquasec.com/misconfig/aws-0104
+────────────────────────────────────────
+ terraform/ec2.tf:61
+   via terraform/ec2.tf:56-62 (egress)
+    via terraform/ec2.tf:27-67 (aws_security_group.terraform_sg)
+────────────────────────────────────────
+  27   resource "aws_security_group" "terraform_sg" {
+  ..   
+  61 [         cidr_blocks = [var.outgoing_cidr]
+  ..   
+  67   }
+────────────────────────────────────────
+
+
+AWS-0107 (HIGH): Security group rule allows unrestricted ingress from any IP address.
+════════════════════════════════════════
+Security groups provide stateful filtering of ingress and egress network traffic to AWS
+resources. It is recommended that no security group allows unrestricted ingress access to
+remote server administration ports, such as SSH to port 22 and RDP to port 3389.
+
+
+See https://avd.aquasec.com/misconfig/aws-0107
+────────────────────────────────────────
+ terraform/ec2.tf:37
+   via terraform/ec2.tf:32-38 (ingress)
+    via terraform/ec2.tf:27-67 (aws_security_group.terraform_sg)
+────────────────────────────────────────
+  27   resource "aws_security_group" "terraform_sg" {
+  ..   
+  37 [         cidr_blocks = [var.ssh_cidr]
+  ..   
+  67   }
+────────────────────────────────────────
+
+
+AWS-0131 (HIGH): Root block device is not encrypted.
+════════════════════════════════════════
+Block devices should be encrypted to ensure sensitive data is held securely at rest.
+
+
+See https://avd.aquasec.com/misconfig/aws-0131
+────────────────────────────────────────
+ terraform/ec2.tf:70-84
+────────────────────────────────────────
+  70 ┌ resource "aws_instance" "mega_project_instance" {
+  71 │     ami           = data.aws_ami.ubuntu.id
+  72 │     instance_type = var.aws_instance_type
+  73 │     key_name      = aws_key_pair.terraform_key.key_name
+  74 │     security_groups = [aws_security_group.terraform_sg.name]
+  75 │ 
+  76 │     root_block_device {
+  77 │         volume_size = var.aws_instance_storage_size
+  78 └         volume_type = var.aws_instance_volume_type
+  ..   
+────────────────────────────────────────
+
+
+AWS-0178 (MEDIUM): VPC does not have VPC Flow Logs enabled.
+════════════════════════════════════════
+VPC Flow Logs provide visibility into network traffic that traverses the VPC and can be used to detect anomalous traffic or insight during security workflows.
+
+
+See https://avd.aquasec.com/misconfig/aws-0178
+────────────────────────────────────────
+ terraform/ec2.tf:24
+────────────────────────────────────────
+  24 [ resource "aws_default_vpc" "default" {}
+────────────────────────────────────────
+
+
