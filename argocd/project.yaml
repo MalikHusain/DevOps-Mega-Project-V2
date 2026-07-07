@@ -1,0 +1,15 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: devops-mega-project
+  namespace: argocd
+spec:
+  description: Project for DevOps Mega Project
+  sourceRepos:
+    - "https://github.com/MalikHusain/DevOps-Mega-Project.git"
+  destinations:
+    - namespace: mega-project-prod
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

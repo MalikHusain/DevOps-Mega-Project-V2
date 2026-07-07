@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mega-project-prod
+  labels:
+    env: production
+    project: devops-mega-project

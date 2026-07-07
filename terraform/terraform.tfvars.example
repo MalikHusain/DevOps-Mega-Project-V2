@@ -1,0 +1,3 @@
+kubeconfig_path = "~/.kube/config"
+kube_context    = "docker-desktop" # Change to "kind-kind" or "minikube" if needed
+install_monitoring = true

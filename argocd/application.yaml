@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devops-mega-project-app
+  namespace: argocd
+spec:
+  project: devops-mega-project
+  source:
+    repoURL: "https://github.com/MalikHusain/DevOps-Mega-Project.git"
+    targetRevision: HEAD
+    path: helm/application-chart
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: mega-project-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
